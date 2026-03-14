@@ -1,0 +1,250 @@
+.desktop {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(145deg, #1b3154 0%, #253d5e 30%, #1e3352 60%, #162944 100%);
+  overflow: hidden;
+  font-family: var(--app-font);
+}
+
+.iconGrid {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 1;
+}
+
+.desktopIcon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 80px;
+  padding: 8px 4px;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: #d0dff6;
+  cursor: pointer;
+  font-family: var(--app-font);
+  box-shadow: none;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.desktopIcon:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.12);
+  transform: none;
+  filter: none;
+}
+
+.desktopIcon:active {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.desktopIcon span:first-child {
+  font-size: 32px;
+  line-height: 1;
+}
+
+.desktopIcon span:last-child {
+  font-size: 11px;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  text-align: center;
+  line-height: 1.2;
+}
+
+.badge {
+  position: absolute;
+  top: 2px;
+  right: 6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #e04040;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.windowLayer {
+  position: absolute;
+  inset: 0;
+  bottom: 48px;
+}
+
+/* Taskbar */
+.taskbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 8px;
+  background: linear-gradient(180deg, #2c4468 0%, #1e3352 100%);
+  border-top: 1px solid #4a6a96;
+  z-index: 99999;
+}
+
+.startBtn {
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid #5a7eb0;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #3c628f 0%, #2a4d73 100%);
+  color: #d0e4ff;
+  font-family: var(--title-font);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  letter-spacing: 0.06em;
+  box-shadow: none;
+  white-space: nowrap;
+  transition: background 0.12s;
+}
+
+.startBtn:hover {
+  background: linear-gradient(180deg, #4a74a5 0%, #35608a 100%);
+  transform: none;
+  filter: none;
+}
+
+.taskbarApps {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex: 1;
+  overflow-x: auto;
+  padding: 0 4px;
+}
+
+.taskbarItem {
+  position: relative;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid #4a6a96;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #b8cde5;
+  font-family: var(--mono-font);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  box-shadow: none;
+  transition: background 0.1s;
+}
+
+.taskbarItem:hover {
+  background: rgba(255, 255, 255, 0.12);
+  transform: none;
+  filter: none;
+}
+
+.taskbarItem.active {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: #6f9ed0;
+  color: #fff;
+}
+
+.taskbarItem.minimized {
+  opacity: 0.55;
+}
+
+.taskbarBadge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #e04040;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.systemTray {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+  padding: 0 8px;
+  color: #a3bfe0;
+  font-family: var(--mono-font);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.systemTray span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.trayValue {
+  color: #d0e4ff;
+}
+
+/* Notification toasts */
+.toastContainer {
+  position: fixed;
+  bottom: 56px;
+  right: 12px;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  z-index: 999999;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border: 1px solid #5a7da8;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #2a4468 0%, #1e3250 100%);
+  color: #d0e4ff;
+  font-family: var(--app-font);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  pointer-events: auto;
+  cursor: pointer;
+  max-width: 340px;
+  animation: slideIn 0.25s ease-out;
+}
+
+.toast span:first-child {
+  font-size: 18px;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}

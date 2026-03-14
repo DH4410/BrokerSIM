@@ -1,0 +1,102 @@
+/* ─── Layout ─── */
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  font-family: var(--app-font);
+  color: #223149;
+  overflow-y: auto;
+  background: #f5f0e4;
+}
+
+/* ─── Masthead ─── */
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px 16px 10px;
+  border-bottom: 3px double #8a7a5a;
+}
+
+.dayBadge {
+  font-family: var(--mono-font);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #3b5070;
+  color: #e4ecf7;
+}
+
+.mastheadTitle {
+  font-family: var(--title-font);
+  font-size: 20px;
+  color: #3b2e16;
+  letter-spacing: 0.06em;
+}
+
+/* ─── Article ─── */
+.article {
+  padding: 20px 24px;
+  border-bottom: 1px solid #c8bfa0;
+}
+
+.headline {
+  font-family: var(--title-font);
+  font-size: 22px;
+  color: #2a1e08;
+  line-height: 1.25;
+  margin-bottom: 10px;
+}
+
+.body {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #4a3d28;
+}
+
+/* ─── Stats ─── */
+.statsSection {
+  padding: 16px 24px;
+}
+
+.statsTitle {
+  font-family: var(--title-font);
+  font-size: 14px;
+  color: #5a4a2a;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.statItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 8px;
+  border: 1px solid #c8bfa0;
+  border-radius: 6px;
+  background: #faf6ec;
+}
+
+.statLabel {
+  font-size: 11px;
+  font-weight: 700;
+  color: #7a6a4a;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.statValue {
+  font-family: var(--mono-font);
+  font-size: 18px;
+  font-weight: 700;
+}

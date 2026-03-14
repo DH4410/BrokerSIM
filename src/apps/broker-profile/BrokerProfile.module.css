@@ -1,0 +1,169 @@
+/* ─── Layout ─── */
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  font-family: var(--app-font);
+  color: #223149;
+  overflow-y: auto;
+  padding: 16px;
+  gap: 20px;
+}
+
+/* ─── Section ─── */
+.sectionTitle {
+  font-family: var(--title-font);
+  font-size: 16px;
+  color: #324868;
+  margin-bottom: 12px;
+}
+
+/* ─── Stats ─── */
+.statsSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.statRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.statLabel {
+  font-size: 13px;
+  font-weight: 700;
+  color: #5f728f;
+  min-width: 100px;
+}
+
+.cashValue {
+  font-family: var(--mono-font);
+  font-size: 22px;
+  font-weight: 700;
+  color: #2e8b57;
+}
+
+.statValue {
+  font-family: var(--mono-font);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.bonusRate {
+  font-size: 11px;
+  color: #c5a832;
+  font-weight: 700;
+}
+
+.repBarWrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.repBar {
+  flex: 1;
+  max-width: 200px;
+  height: 14px;
+  border-radius: 7px;
+  background: #c4d1e4;
+  overflow: hidden;
+}
+
+.repFill {
+  height: 100%;
+  border-radius: 7px;
+  background: linear-gradient(90deg, #4a82b8, #2e8b57);
+  transition: width 0.3s;
+}
+
+.repNumber {
+  font-family: var(--mono-font);
+  font-size: 13px;
+  font-weight: 700;
+  min-width: 28px;
+}
+
+/* ─── Upgrades ─── */
+.upgradesSection {
+  display: flex;
+  flex-direction: column;
+}
+
+.upgradeGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.upgradeCard {
+  padding: 12px;
+  border: 2px solid #b0bed4;
+  border-radius: 6px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.upgradeOwned {
+  border-color: #2e8b57;
+  background: #f0faf4;
+}
+
+.upgradeName {
+  font-family: var(--title-font);
+  font-size: 14px;
+  color: #223149;
+  margin: 0;
+}
+
+.upgradeDetail {
+  font-size: 11px;
+  color: #5f728f;
+  line-height: 1.4;
+  flex: 1;
+}
+
+.upgradeFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.upgradeCost {
+  font-family: var(--mono-font);
+  font-size: 13px;
+  font-weight: 700;
+  color: #223149;
+}
+
+.installedBadge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: #2e8b57;
+  color: #fff;
+}
+
+.buyUpgradeBtn {
+  padding: 4px 14px;
+  border: 2px solid #3b6fa0;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #4a82b8 0%, #3568a0 100%);
+  color: #fff;
+  font-family: var(--app-font);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.buyUpgradeBtn:hover {
+  background: linear-gradient(180deg, #5a94c8 0%, #4578b0 100%);
+}

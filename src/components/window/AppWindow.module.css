@@ -1,0 +1,145 @@
+.appWindow {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  border: 2px solid #6b82a6;
+  border-radius: 4px;
+  background: #e4ecf7;
+  box-shadow: 0 4px 16px rgba(30, 50, 80, 0.25);
+  overflow: hidden;
+  user-select: none;
+}
+
+.appWindow.active {
+  border-color: #4a6fa5;
+  box-shadow: 0 6px 24px rgba(30, 50, 80, 0.35);
+}
+
+.appWindow.maximized {
+  border-radius: 0;
+}
+
+.titleBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 8px;
+  background: linear-gradient(180deg, #8ca3c4 0%, #6e88ae 100%);
+  color: #eef3fa;
+  font-family: var(--mono-font);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: grab;
+  flex-shrink: 0;
+}
+
+.titleBar:active {
+  cursor: grabbing;
+}
+
+.appWindow.active .titleBar {
+  background: linear-gradient(180deg, #5b7db5 0%, #3f6299 100%);
+}
+
+.titleIcon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.titleText {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.windowControls {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.windowControls button {
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #eef3fa;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  box-shadow: none;
+  transition: background 0.1s;
+}
+
+.windowControls button:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: none;
+  filter: none;
+}
+
+.closeBtn:hover {
+  background: #d94040 !important;
+}
+
+.windowBody {
+  flex: 1;
+  overflow: auto;
+  background: #e9f0fa;
+  min-height: 0;
+}
+
+/* Resize handles */
+.resizeHandle {
+  position: absolute;
+  z-index: 1;
+}
+
+.resizeHandle[data-resize="n"] {
+  top: -4px; left: 8px; right: 8px; height: 8px;
+  cursor: n-resize;
+}
+
+.resizeHandle[data-resize="s"] {
+  bottom: -4px; left: 8px; right: 8px; height: 8px;
+  cursor: s-resize;
+}
+
+.resizeHandle[data-resize="e"] {
+  right: -4px; top: 8px; bottom: 8px; width: 8px;
+  cursor: e-resize;
+}
+
+.resizeHandle[data-resize="w"] {
+  left: -4px; top: 8px; bottom: 8px; width: 8px;
+  cursor: w-resize;
+}
+
+.resizeHandle[data-resize="ne"] {
+  top: -4px; right: -4px; width: 14px; height: 14px;
+  cursor: ne-resize;
+}
+
+.resizeHandle[data-resize="nw"] {
+  top: -4px; left: -4px; width: 14px; height: 14px;
+  cursor: nw-resize;
+}
+
+.resizeHandle[data-resize="se"] {
+  bottom: -4px; right: -4px; width: 14px; height: 14px;
+  cursor: se-resize;
+}
+
+.resizeHandle[data-resize="sw"] {
+  bottom: -4px; left: -4px; width: 14px; height: 14px;
+  cursor: sw-resize;
+}
