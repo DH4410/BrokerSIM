@@ -4,6 +4,21 @@ import { APP_REGISTRY } from '../constants/apps'
 
 const TASKBAR_HEIGHT = 48
 
+function getViewport() {
+  const w = typeof window !== 'undefined' ? window.innerWidth : 1280
+  const h = typeof window !== 'undefined' ? window.innerHeight : 720
+  return { w, h: h - TASKBAR_HEIGHT }
+}
+
+/** Clamp position so the entire window stays fully on-screen above the taskbar */
+function clampPosition(pos: { x: number; y: number }, size: { width: number; height: number }) {
+  const v = getViewport()
+  return {
+    x: Math.max(0, Math.min(pos.x, v.w - size.width)),
+    y: Math.max(0, Math.min(pos.y, v.h - size.height)),
+  }
+}
+
 function windowReducer(state: WindowManagerState, action: WindowAction): WindowManagerState {
   switch (action.type) {
     case 'OPEN_WINDOW': {
@@ -28,24 +43,16 @@ function windowReducer(state: WindowManagerState, action: WindowAction): WindowM
 
       const nextZ = state.topZIndex + 1
       const cascade = state.windows.length * 30
-      const viewW = typeof window !== 'undefined' ? window.innerWidth : 1280
-      const viewH = typeof window !== 'undefined' ? window.innerHeight : 720
-
-      // Clamp so the window stays fully visible (at least title bar + some body)
-      const maxX = Math.max(0, viewW - def.defaultSize.width - 20)
-      const maxY = Math.max(0, viewH - def.defaultSize.height - TASKBAR_HEIGHT - 20)
-      const rawX = cascade + 60
-      const rawY = cascade + 30
 
       const newWindow: WindowState = {
         id: `${action.appId}-${Date.now()}`,
         appId: action.appId,
         title: def.title,
         icon: def.icon,
-        position: {
-          x: Math.max(0, Math.min(rawX, maxX)),
-          y: Math.max(0, Math.min(rawY, maxY)),
-        },
+        position: clampPosition(
+          { x: cascade + 60, y: cascade + 30 },
+          def.defaultSize,
+        ),
         size: { ...def.defaultSize },
         minSize: { ...def.minSize },
         zIndex: nextZ,
@@ -78,7 +85,9 @@ function windowReducer(state: WindowManagerState, action: WindowAction): WindowM
         topZIndex: nextZ,
         activeWindowId: action.windowId,
         windows: state.windows.map((w) =>
-          w.id === action.windowId ? { ...w, zIndex: nextZ, isMinimized: false } : w,
+          w.id === action.windowId
+            ? { ...w, zIndex: nextZ, isMinimized: false, position: clampPosition(w.position, w.size) }
+            : w,
         ),
       }
     }
@@ -98,19 +107,24 @@ function windowReducer(state: WindowManagerState, action: WindowAction): WindowM
     }
 
     case 'MAXIMIZE_WINDOW': {
-      const viewW = typeof window !== 'undefined' ? window.innerWidth : 1280
-      const viewH = typeof window !== 'undefined' ? window.innerHeight - TASKBAR_HEIGHT : 672
+      const v = getViewport()
       return {
         ...state,
         windows: state.windows.map((w) => {
           if (w.id !== action.windowId) return w
           if (w.isMaximized) {
-            // Restore
+            // Restore — clamp in case viewport shrank
+            const restoreSize = w.preMaximizeRect
+              ? { width: w.preMaximizeRect.width, height: w.preMaximizeRect.height }
+              : w.size
+            const restorePos = w.preMaximizeRect
+              ? { x: w.preMaximizeRect.x, y: w.preMaximizeRect.y }
+              : w.position
             return {
               ...w,
               isMaximized: false,
-              position: w.preMaximizeRect ? { x: w.preMaximizeRect.x, y: w.preMaximizeRect.y } : w.position,
-              size: w.preMaximizeRect ? { width: w.preMaximizeRect.width, height: w.preMaximizeRect.height } : w.size,
+              position: clampPosition(restorePos, restoreSize),
+              size: restoreSize,
               preMaximizeRect: null,
             }
           }
@@ -119,7 +133,7 @@ function windowReducer(state: WindowManagerState, action: WindowAction): WindowM
             isMaximized: true,
             preMaximizeRect: { x: w.position.x, y: w.position.y, width: w.size.width, height: w.size.height },
             position: { x: 0, y: 0 },
-            size: { width: viewW, height: viewH },
+            size: { width: v.w, height: v.h },
           }
         }),
       }
@@ -130,31 +144,32 @@ function windowReducer(state: WindowManagerState, action: WindowAction): WindowM
         ...state,
         windows: state.windows.map((w) => {
           if (w.id !== action.windowId) return w
+          const restoreSize = w.preMaximizeRect
+            ? { width: w.preMaximizeRect.width, height: w.preMaximizeRect.height }
+            : w.size
+          const restorePos = w.preMaximizeRect
+            ? { x: w.preMaximizeRect.x, y: w.preMaximizeRect.y }
+            : w.position
           return {
             ...w,
             isMinimized: false,
             isMaximized: false,
-            position: w.preMaximizeRect ? { x: w.preMaximizeRect.x, y: w.preMaximizeRect.y } : w.position,
-            size: w.preMaximizeRect ? { width: w.preMaximizeRect.width, height: w.preMaximizeRect.height } : w.size,
+            position: clampPosition(restorePos, restoreSize),
+            size: restoreSize,
             preMaximizeRect: null,
           }
         }),
       }
 
     case 'MOVE_WINDOW': {
-      const viewW = typeof window !== 'undefined' ? window.innerWidth : 1280
-      const viewH = typeof window !== 'undefined' ? window.innerHeight : 720
       const targetWin = state.windows.find((w) => w.id === action.windowId)
-      const winW = targetWin?.size.width ?? 400
-
-      // Keep at least 100px of width visible horizontally, and title bar visible vertically
-      const clampedX = Math.max(-(winW - 100), Math.min(action.position.x, viewW - 100))
-      const clampedY = Math.max(0, Math.min(action.position.y, viewH - TASKBAR_HEIGHT - 40))
+      const winSize = targetWin?.size ?? { width: 400, height: 300 }
+      const clamped = clampPosition(action.position, winSize)
 
       return {
         ...state,
         windows: state.windows.map((w) =>
-          w.id === action.windowId ? { ...w, position: { x: clampedX, y: clampedY }, isMaximized: false, preMaximizeRect: null } : w,
+          w.id === action.windowId ? { ...w, position: clamped, isMaximized: false, preMaximizeRect: null } : w,
         ),
       }
     }
@@ -164,14 +179,12 @@ function windowReducer(state: WindowManagerState, action: WindowAction): WindowM
         ...state,
         windows: state.windows.map((w) => {
           if (w.id !== action.windowId) return w
-          return {
-            ...w,
-            size: {
-              width: Math.max(w.minSize.width, action.size.width),
-              height: Math.max(w.minSize.height, action.size.height),
-            },
-            ...(action.position ? { position: action.position } : {}),
+          const newSize = {
+            width: Math.max(w.minSize.width, action.size.width),
+            height: Math.max(w.minSize.height, action.size.height),
           }
+          const newPos = clampPosition(action.position ?? w.position, newSize)
+          return { ...w, size: newSize, position: newPos }
         }),
       }
 
