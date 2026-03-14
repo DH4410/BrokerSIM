@@ -1,0 +1,45 @@
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@600;700;800&family=Space+Mono:wght@400;700&display=swap');
+
+:root {
+  --app-font: 'Nunito', 'Trebuchet MS', sans-serif;
+  --mono-font: 'Space Mono', 'Consolas', monospace;
+  --title-font: 'Baloo 2', 'Trebuchet MS', sans-serif;
+  --ink-main: #223149;
+  --muted: #5f728f;
+  --screen-bg: #e4ecf7;
+  --panel-dark: #dde7f5;
+  --screen-border: #7b8fad;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--ink-main);
+  font-family: var(--app-font);
+  background:
+    radial-gradient(circle at 14% 18%, rgba(98, 141, 194, 0.25), transparent 35%),
+    radial-gradient(circle at 84% 14%, rgba(131, 114, 191, 0.2), transparent 36%),
+    radial-gradient(circle at 48% 84%, rgba(92, 134, 193, 0.23), transparent 42%),
+    linear-gradient(180deg, #e9f0fa, #dde7f4 52%, #d4e1f2);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  color: #324868;
+  font-family: var(--title-font);
+}
+
+p {
+  margin: 0;
+}
