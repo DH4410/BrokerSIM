@@ -25,8 +25,8 @@ export function useWindowDrag(windowId: string, isMaximized: boolean) {
   const onPointerMove = useCallback(
     (e: React.PointerEvent) => {
       if (!dragging.current) return
-      const x = Math.max(-200, e.clientX - offset.current.x)
-      const y = Math.max(0, e.clientY - offset.current.y)
+      const x = e.clientX - offset.current.x
+      const y = e.clientY - offset.current.y
       dispatch({ type: 'MOVE_WINDOW', windowId, position: { x, y } })
     },
     [dispatch, windowId],

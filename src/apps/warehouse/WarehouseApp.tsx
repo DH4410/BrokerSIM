@@ -18,8 +18,6 @@ export function WarehouseApp() {
     shippingMethodId,
   } = state
 
-  const selectedShipping = SHIPPING_METHODS.find((m) => m.id === shippingMethodId) ?? SHIPPING_METHODS[0]
-
   const handlePackagePicked = (seconds: number) => {
     dispatch({ type: 'WAREHOUSE_PICKED', seconds })
   }

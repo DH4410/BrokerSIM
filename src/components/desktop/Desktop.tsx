@@ -46,9 +46,22 @@ export function Desktop() {
   const { notifications, badgeCounts, addNotification } = useNotifications()
   const game = useGameState()
   const prevPhase = useRef<DealPhase>(game.dealPhase)
-  const autoOpened = useRef<Set<string>>(new Set())
 
-  // Auto-open apps and send notifications on phase transitions
+  // Tutorial: only the very first client gets auto-open behavior
+  // Stays true through the entire first deal lifecycle, then turns off
+  const isTutorial = useRef(game.history.length === 0 && game.day === 1)
+
+  // Tutorial: auto-open Brostangram on first load so player sees the client request
+  const didTutorialStart = useRef(false)
+  useEffect(() => {
+    if (isTutorial.current && !didTutorialStart.current) {
+      didTutorialStart.current = true
+      wmDispatch({ type: 'OPEN_WINDOW', appId: 'brostangram' })
+      addNotification('brostangram', 'Welcome!', 'Your first client is waiting. Read their request, then open SupplyNet to find an item.')
+    }
+  }, [wmDispatch, addNotification])
+
+  // Phase transition notifications (+ auto-open only during tutorial)
   useEffect(() => {
     const prev = prevPhase.current
     const curr = game.dealPhase
@@ -56,27 +69,32 @@ export function Desktop() {
 
     if (prev === curr) return
 
-    const autoOpen = (appId: AppId) => {
-      const key = `${appId}-${curr}`
-      if (!autoOpened.current.has(key)) {
-        autoOpened.current.add(key)
-        wmDispatch({ type: 'OPEN_WINDOW', appId })
+    if (curr === 'negotiating') {
+      if (isTutorial.current) {
+        wmDispatch({ type: 'OPEN_WINDOW', appId: 'brostangram' })
+        addNotification('brostangram', 'Tutorial', 'Item acquired! Set your asking price and send an offer.')
+      } else {
+        addNotification('brostangram', 'New Chat', 'Client wants to negotiate.')
       }
     }
 
-    if (curr === 'negotiating') {
-      autoOpen('brostangram')
-      addNotification('brostangram', 'New Chat', 'Client wants to negotiate.')
-    }
-
     if (curr === 'warehousing') {
-      autoOpen('warehouse')
-      addNotification('warehouse', 'Package Ready', 'Proceed to warehouse for dispatch.')
+      if (isTutorial.current) {
+        wmDispatch({ type: 'OPEN_WINDOW', appId: 'warehouse' })
+        addNotification('warehouse', 'Tutorial', 'Deal agreed! Pick up the package with WASD and bring it to the dispatch pad.')
+      } else {
+        addNotification('warehouse', 'Package Ready', 'Proceed to warehouse for dispatch.')
+      }
     }
 
     if (curr === 'completed') {
+      if (isTutorial.current) {
+        addNotification('brostangram', 'Tutorial', 'First deal done! Check results in the chat, then click Next Client.')
+        isTutorial.current = false
+      } else {
+        addNotification('brostangram', 'Deal Outcome', 'Check chat for results.')
+      }
       addNotification('deal-log', 'Deal Completed', 'New deal recorded in Deal Log.')
-      addNotification('brostangram', 'Deal Outcome', 'Check chat for results.')
     }
   }, [game.dealPhase, wmDispatch, addNotification])
 
@@ -87,8 +105,6 @@ export function Desktop() {
       prevDay.current = game.day
       addNotification('daily-news', `Day ${game.day}`, 'New market event and clients.')
       addNotification('brostangram', 'New Clients', `${game.clientTickets.filter((t) => t.status !== 'closed').length} clients waiting.`)
-      // Reset auto-open tracker for new day
-      autoOpened.current.clear()
     }
   }, [game.day, game.clientTickets, addNotification])
 

@@ -22,12 +22,7 @@ export function Brostangram() {
     agreedPrice,
     summary,
     dealPhase,
-    handlingSeconds,
-    quotePrice,
-    shippingMethodId,
   } = state
-
-  const activeTicket = clientTickets.find((t) => t.id === activeClientId)
   const request = scenario.request
   const personality = request.personality
   const emoji = personalityEmoji(personality)

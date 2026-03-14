@@ -88,6 +88,7 @@ function initSupplierTrust(): Record<string, number> {
 
 function resetFlowFields(scenario: { request: CustomerRequest; offers: Offer[] }): Partial<GameState> {
   const resetOffer = roundToFifty(scenario.request.maxBudget * 0.95)
+  const req = scenario.request
   return {
     scenario,
     selectedOfferId: scenario.offers[0].id,
@@ -95,7 +96,11 @@ function resetFlowFields(scenario: { request: CustomerRequest; offers: Offer[] }
     purchasedItem: null,
     agreedPrice: 0,
     shippingMethodId: SHIPPING_METHODS[1].id,
-    chatLog: [],
+    chatLog: [
+      { from: 'customer', text: `${randomDialogue(req.personality, 'open')} I'm looking for a ${req.category}.` },
+      { from: 'customer', text: `My budget is around ${asCurrency(req.maxBudget)} and I need at least ${req.minCondition}% condition.` },
+      { from: 'system', text: 'Browse SupplyNet to find a matching item, then come back to negotiate.' },
+    ],
     negotiationRound: 0,
     customerMood: 72,
     negotiationOffer: resetOffer,
@@ -116,6 +121,8 @@ export function createInitialState(): GameState {
   const scenario = tickets[0]?.scenario ?? buildScenario(1, supplierTrust, dailyEvent)
   const resetOffer = roundToFifty(scenario.request.maxBudget * 0.95)
 
+  const req = scenario.request
+
   return {
     day: 1,
     cash: 0,
@@ -135,7 +142,11 @@ export function createInitialState(): GameState {
     purchasedItem: null,
     agreedPrice: 0,
     shippingMethodId: SHIPPING_METHODS[1].id,
-    chatLog: [],
+    chatLog: [
+      { from: 'customer', text: `${randomDialogue(req.personality, 'open')} I'm looking for a ${req.category}.` },
+      { from: 'customer', text: `My budget is around ${asCurrency(req.maxBudget)} and I need at least ${req.minCondition}% condition.` },
+      { from: 'system', text: 'Browse SupplyNet to find a matching item, then come back to negotiate.' },
+    ],
     negotiationOffer: resetOffer,
     negotiationOfferInput: String(resetOffer),
     negotiationRound: 0,

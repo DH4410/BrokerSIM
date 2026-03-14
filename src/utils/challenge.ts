@@ -1,4 +1,4 @@
-import type { DailyChallenge, DailyChallengeType } from '../types/game'
+import type { DailyChallenge } from '../types/game'
 import { asCurrency } from './format'
 import { pick } from './math'
 

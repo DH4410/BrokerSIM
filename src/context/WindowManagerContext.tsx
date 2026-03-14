@@ -1,5 +1,5 @@
 import { createContext, useContext, useReducer, type ReactNode } from 'react'
-import type { AppId, WindowAction, WindowManagerState, WindowState } from '../types/window'
+import type { WindowAction, WindowManagerState, WindowState } from '../types/window'
 import { APP_REGISTRY } from '../constants/apps'
 
 const TASKBAR_HEIGHT = 48
@@ -31,14 +31,20 @@ function windowReducer(state: WindowManagerState, action: WindowAction): WindowM
       const viewW = typeof window !== 'undefined' ? window.innerWidth : 1280
       const viewH = typeof window !== 'undefined' ? window.innerHeight : 720
 
+      // Clamp so the window stays fully visible (at least title bar + some body)
+      const maxX = Math.max(0, viewW - def.defaultSize.width - 20)
+      const maxY = Math.max(0, viewH - def.defaultSize.height - TASKBAR_HEIGHT - 20)
+      const rawX = cascade + 60
+      const rawY = cascade + 30
+
       const newWindow: WindowState = {
         id: `${action.appId}-${Date.now()}`,
         appId: action.appId,
         title: def.title,
         icon: def.icon,
         position: {
-          x: Math.min(cascade + 60, viewW - def.defaultSize.width - 20),
-          y: Math.min(cascade + 30, viewH - def.defaultSize.height - TASKBAR_HEIGHT - 20),
+          x: Math.max(0, Math.min(rawX, maxX)),
+          y: Math.max(0, Math.min(rawY, maxY)),
         },
         size: { ...def.defaultSize },
         minSize: { ...def.minSize },
@@ -135,13 +141,23 @@ function windowReducer(state: WindowManagerState, action: WindowAction): WindowM
         }),
       }
 
-    case 'MOVE_WINDOW':
+    case 'MOVE_WINDOW': {
+      const viewW = typeof window !== 'undefined' ? window.innerWidth : 1280
+      const viewH = typeof window !== 'undefined' ? window.innerHeight : 720
+      const targetWin = state.windows.find((w) => w.id === action.windowId)
+      const winW = targetWin?.size.width ?? 400
+
+      // Keep at least 100px of width visible horizontally, and title bar visible vertically
+      const clampedX = Math.max(-(winW - 100), Math.min(action.position.x, viewW - 100))
+      const clampedY = Math.max(0, Math.min(action.position.y, viewH - TASKBAR_HEIGHT - 40))
+
       return {
         ...state,
         windows: state.windows.map((w) =>
-          w.id === action.windowId ? { ...w, position: action.position, isMaximized: false, preMaximizeRect: null } : w,
+          w.id === action.windowId ? { ...w, position: { x: clampedX, y: clampedY }, isMaximized: false, preMaximizeRect: null } : w,
         ),
       }
+    }
 
     case 'RESIZE_WINDOW':
       return {
