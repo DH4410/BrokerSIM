@@ -1,0 +1,32 @@
+/* ─── Layout ─── */
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  font-family: var(--app-font);
+}
+
+.editor {
+  flex: 1;
+  width: 100%;
+  padding: 14px 16px;
+  border: none;
+  outline: none;
+  resize: none;
+  font-family: var(--mono-font);
+  font-size: 13px;
+  line-height: 1.6;
+  color: #223149;
+  background: #fdfcf8;
+  caret-color: #3b6fa0;
+}
+
+.editor::placeholder {
+  color: #b0bed4;
+  font-family: var(--app-font);
+  font-style: italic;
+}
+
+.editor:focus {
+  background: #fffefa;
+}

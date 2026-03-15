@@ -1,0 +1,105 @@
+/* ─── Layout ─── */
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  font-family: var(--app-font);
+  color: #223149;
+  padding: 16px;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.title {
+  font-family: var(--title-font);
+  font-size: 16px;
+  color: #324868;
+  margin-bottom: 4px;
+}
+
+/* ─── Inputs ─── */
+.inputGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #5f728f;
+}
+
+.inputWrap {
+  display: flex;
+  align-items: center;
+  border: 2px solid #8a9fbd;
+  border-radius: 4px;
+  background: #fff;
+  padding: 0 8px;
+}
+
+.inputWrap:focus-within {
+  border-color: #3b6fa0;
+}
+
+.dollar {
+  font-family: var(--mono-font);
+  font-size: 14px;
+  color: #5f728f;
+}
+
+.input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-family: var(--mono-font);
+  font-size: 15px;
+  font-weight: 700;
+  padding: 8px 6px;
+  color: #223149;
+  background: transparent;
+}
+
+.input::-webkit-inner-spin-button,
+.input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.input::placeholder {
+  color: #b0bed4;
+}
+
+/* ─── Divider ─── */
+.divider {
+  height: 2px;
+  background: #b0bed4;
+  border-radius: 1px;
+  margin: 4px 0;
+}
+
+/* ─── Results ─── */
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.resultRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.resultLabel {
+  font-size: 13px;
+  font-weight: 700;
+  color: #5f728f;
+}
+
+.resultValue {
+  font-family: var(--mono-font);
+  font-size: 18px;
+  font-weight: 700;
+}

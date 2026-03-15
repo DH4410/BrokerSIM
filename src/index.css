@@ -25,11 +25,8 @@ body {
   margin: 0;
   color: var(--ink-main);
   font-family: var(--app-font);
-  background:
-    radial-gradient(circle at 14% 18%, rgba(98, 141, 194, 0.25), transparent 35%),
-    radial-gradient(circle at 84% 14%, rgba(131, 114, 191, 0.2), transparent 36%),
-    radial-gradient(circle at 48% 84%, rgba(92, 134, 193, 0.23), transparent 42%),
-    linear-gradient(180deg, #e9f0fa, #dde7f4 52%, #d4e1f2);
+  background: #1b3154;
+  overflow: hidden;
 }
 
 h1,

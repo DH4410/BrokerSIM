@@ -1,0 +1,493 @@
+/* ─── Layout ─── */
+.container {
+  display: flex;
+  height: 100%;
+  font-family: var(--app-font);
+  color: #223149;
+}
+
+/* ─── Sidebar ─── */
+.sidebar {
+  width: 240px;
+  min-width: 240px;
+  border-right: 2px solid #b0bed4;
+  background: #dde7f5;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sidebarTitle {
+  font-family: var(--title-font);
+  font-size: 14px;
+  padding: 10px 12px 6px;
+  color: #324868;
+  border-bottom: 1px solid #c4d1e4;
+}
+
+.ticketList {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+
+.ticketItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-bottom: 1px solid #c4d1e4;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--app-font);
+  color: #223149;
+  transition: background 0.1s;
+}
+
+.ticketItem:hover {
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.ticketActive {
+  background: rgba(255, 255, 255, 0.6) !important;
+  border-left: 3px solid #3b6fa0;
+}
+
+.ticketAvatar {
+  font-size: 24px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.ticketInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.ticketNameRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ticketName {
+  font-weight: 700;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.statusDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ticketBadge {
+  font-size: 10px;
+  color: #5f728f;
+}
+
+.ticketPreview {
+  font-size: 11px;
+  color: #5f728f;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ─── Main ─── */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #e9f0fa;
+}
+
+/* Header */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-bottom: 1px solid #b0bed4;
+  background: #e4ecf7;
+  flex-shrink: 0;
+}
+
+.clientNameBtn {
+  font-family: var(--title-font);
+  font-size: 15px;
+  font-weight: 700;
+  color: #2a4a74;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  transition: text-decoration-color 0.15s;
+}
+
+.clientNameBtn:hover {
+  text-decoration-color: #2a4a74;
+}
+
+.personalityBadge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #d0daf0;
+  color: #3b5070;
+  white-space: nowrap;
+}
+
+.moodBar {
+  flex: 1;
+  max-width: 160px;
+  height: 10px;
+  border-radius: 5px;
+  background: #c4d1e4;
+  overflow: hidden;
+}
+
+.moodFill {
+  height: 100%;
+  border-radius: 5px;
+  transition: width 0.3s, background 0.3s;
+}
+
+.moodLabel {
+  font-family: var(--mono-font);
+  font-size: 11px;
+  font-weight: 700;
+  color: #5f728f;
+  min-width: 36px;
+  text-align: right;
+}
+
+/* Bio Panel */
+.bioPanel {
+  padding: 10px 14px;
+  border-bottom: 1px solid #b0bed4;
+  background: #dde7f5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+.bioRow {
+  display: flex;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.bioLabel {
+  font-weight: 700;
+  color: #5f728f;
+}
+
+/* Chat Area */
+.chatArea {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bubble {
+  max-width: 72%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bubbleCustomer {
+  align-self: flex-start;
+  background: #c6ddf4;
+  border: 1px solid #a4bfdc;
+}
+
+.bubbleYou {
+  align-self: flex-end;
+  background: #f0dfa0;
+  border: 1px solid #d4c478;
+}
+
+.bubbleSystem {
+  align-self: center;
+  background: #d6cff0;
+  border: 1px solid #b8add8;
+  text-align: center;
+  font-style: italic;
+}
+
+.bubbleSender {
+  font-size: 10px;
+  font-weight: 700;
+  color: #5f728f;
+}
+
+.bubbleText {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.bubbleTyping {
+  opacity: 0.82;
+}
+
+.typingDots {
+  font-size: 12px;
+  color: #4f6787;
+  display: inline-flex;
+  gap: 2px;
+  align-items: baseline;
+}
+
+.typingDots span {
+  animation: typingPulse 1.1s infinite;
+}
+
+.typingDots span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.typingDots span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes typingPulse {
+  0%,
+  70%,
+  100% {
+    opacity: 0.25;
+  }
+  35% {
+    opacity: 1;
+  }
+}
+
+/* Composer */
+.composer {
+  border-top: 2px solid #b0bed4;
+  padding: 10px 14px;
+  background: #e4ecf7;
+  flex-shrink: 0;
+}
+
+.composerHint {
+  font-size: 13px;
+  color: #5f728f;
+  text-align: center;
+  padding: 6px 0;
+}
+
+.negotiateRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.chatRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.quickPromptTray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.quickPromptBtn {
+  border: 1px solid #a7b7cd;
+  border-radius: 14px;
+  padding: 4px 10px;
+  background: linear-gradient(180deg, #f4f8ff 0%, #dce6f5 100%);
+  color: #3d5474;
+  font-family: var(--app-font);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.08s, background 0.12s;
+}
+
+.quickPromptBtn:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #e6eefb 100%);
+  transform: translateY(-1px);
+}
+
+.chatInput {
+  flex: 1;
+  border: 2px solid #8a9fbd;
+  border-radius: 4px;
+  background: #fff;
+  padding: 7px 10px;
+  font-family: var(--app-font);
+  font-size: 13px;
+  color: #223149;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.chatInput:focus {
+  border-color: #3b6fa0;
+}
+
+.chatInput::placeholder {
+  color: #97a8bf;
+}
+
+.sendChatBtn {
+  padding: 7px 14px;
+  border: 2px solid #5f728f;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #8a9fbd 0%, #6b82a0 100%);
+  color: #fff;
+  font-family: var(--app-font);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.12s;
+  flex-shrink: 0;
+}
+
+.sendChatBtn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #9ab0cc 0%, #7b92b0 100%);
+}
+
+.sendChatBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.offerLabel {
+  font-size: 12px;
+  font-weight: 700;
+  color: #5f728f;
+}
+
+.offerInputWrap {
+  display: flex;
+  align-items: center;
+  border: 2px solid #8a9fbd;
+  border-radius: 4px;
+  background: #fff;
+  padding: 0 8px;
+}
+
+.dollarSign {
+  font-family: var(--mono-font);
+  font-size: 13px;
+  color: #5f728f;
+}
+
+.offerInput {
+  width: 100px;
+  border: none;
+  outline: none;
+  font-family: var(--mono-font);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 6px 4px;
+  color: #223149;
+  background: transparent;
+}
+
+.offerInput::-webkit-inner-spin-button,
+.offerInput::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.sendOfferBtn {
+  padding: 6px 16px;
+  border: 2px solid #3b6fa0;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #4a82b8 0%, #3568a0 100%);
+  color: #fff;
+  font-family: var(--app-font);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.sendOfferBtn:hover {
+  background: linear-gradient(180deg, #5a94c8 0%, #4578b0 100%);
+}
+
+.profitEst {
+  font-family: var(--mono-font);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Summary */
+.summaryCard {
+  background: #dde7f5;
+  border: 1px solid #b0bed4;
+  border-radius: 6px;
+  padding: 12px;
+}
+
+.summaryTitle {
+  font-family: var(--title-font);
+  font-size: 14px;
+  color: #324868;
+  margin-bottom: 8px;
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  font-size: 12px;
+}
+
+.flagBad {
+  color: #c0392b;
+  font-weight: 700;
+}
+
+.summaryActions {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+}
+
+.nextBtn {
+  padding: 6px 18px;
+  border: 2px solid #3b6fa0;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #4a82b8 0%, #3568a0 100%);
+  color: #fff;
+  font-family: var(--app-font);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.nextBtn:hover {
+  background: linear-gradient(180deg, #5a94c8 0%, #4578b0 100%);
+}
