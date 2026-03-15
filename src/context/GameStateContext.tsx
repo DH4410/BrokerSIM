@@ -22,7 +22,13 @@ import { asCurrency } from '../utils/format'
 import { buildDailyEvent } from '../utils/events'
 import { buildDailyChallenge, evaluateChallengeProgress } from '../utils/challenge'
 import { buildClientTickets, buildScenario } from '../utils/scenario'
-import { openingOfferForPersonality, randomDialogue } from '../utils/negotiation'
+import {
+  openingOfferForPersonality,
+  randomDialogue,
+  generateChatReply,
+  randomFlavorText,
+  generateNegotiationChatOutcome,
+} from '../utils/negotiation'
 import { supplierReliabilityModifier, supplierTrustHint } from '../utils/supplier'
 import { getPatienceValue } from '../utils/format'
 
@@ -48,6 +54,9 @@ export interface GameState {
   agreedPrice: number
   shippingMethodId: string
   chatLog: ChatMessage[]
+  pendingBotMessages: ChatMessage[]
+  chatInput: string
+  chatLeverage: number
   negotiationOffer: number
   negotiationOfferInput: string
   negotiationRound: number
@@ -66,6 +75,9 @@ export type GameAction =
   | { type: 'SET_OFFER_SORT'; key: OfferSortKey }
   | { type: 'SET_QUOTE_PRICE'; price: number }
   | { type: 'SET_NEGOTIATION_INPUT'; value: string }
+  | { type: 'SET_CHAT_INPUT'; value: string }
+  | { type: 'SEND_CHAT_MESSAGE'; value?: string }
+  | { type: 'DELIVER_NEXT_BOT_MESSAGE' }
   | { type: 'SET_SHIPPING_METHOD'; methodId: string }
   | { type: 'BUY_OFFER' }
   | { type: 'SUBMIT_NEGOTIATION_OFFER' }
@@ -101,6 +113,9 @@ function resetFlowFields(scenario: { request: CustomerRequest; offers: Offer[] }
       { from: 'customer', text: `My budget is around ${asCurrency(req.maxBudget)} and I need at least ${req.minCondition}% condition.` },
       { from: 'system', text: 'Browse SupplyNet to find a matching item, then come back to negotiate.' },
     ],
+    pendingBotMessages: [],
+    chatInput: '',
+    chatLeverage: 0,
     negotiationRound: 0,
     customerMood: 72,
     negotiationOffer: resetOffer,
@@ -147,6 +162,9 @@ export function createInitialState(): GameState {
       { from: 'customer', text: `My budget is around ${asCurrency(req.maxBudget)} and I need at least ${req.minCondition}% condition.` },
       { from: 'system', text: 'Browse SupplyNet to find a matching item, then come back to negotiate.' },
     ],
+    pendingBotMessages: [],
+    chatInput: '',
+    chatLeverage: 0,
     negotiationOffer: resetOffer,
     negotiationOfferInput: String(resetOffer),
     negotiationRound: 0,
@@ -194,6 +212,97 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'SET_NEGOTIATION_INPUT':
       return { ...state, negotiationOfferInput: action.value }
 
+    case 'SET_CHAT_INPUT':
+      return { ...state, chatInput: action.value }
+
+    case 'DELIVER_NEXT_BOT_MESSAGE': {
+      if (state.pendingBotMessages.length === 0) return state
+      const [nextMessage, ...remaining] = state.pendingBotMessages
+      return {
+        ...state,
+        pendingBotMessages: remaining,
+        chatLog: [...state.chatLog, nextMessage],
+      }
+    }
+
+    case 'SEND_CHAT_MESSAGE': {
+      const msg = (action.value ?? state.chatInput).trim()
+      if (!msg) return state
+
+      const personality = state.scenario.request.personality
+      const outboundMessage: ChatMessage = { from: 'you', text: msg }
+
+      if (state.dealPhase !== 'negotiating' || !state.purchasedItem) {
+        const reply = generateChatReply(personality, msg)
+
+        const moodDelta = /greeting|compliment|joke/.test(msg.toLowerCase()) ? 2 : 0
+        const newMood = clamp(state.customerMood + moodDelta, 5, 98)
+
+        const addFlavor = Math.random() < 0.3
+        const flavorMsg: ChatMessage[] = addFlavor
+          ? [{ from: 'customer', text: randomFlavorText(personality) }]
+          : []
+
+        return {
+          ...state,
+          chatInput: '',
+          customerMood: newMood,
+          chatLog: [
+            ...state.chatLog,
+            outboundMessage,
+          ],
+          pendingBotMessages: [
+            ...state.pendingBotMessages,
+            { from: 'customer', text: reply },
+            ...flavorMsg,
+          ],
+        }
+      }
+
+      const maxRounds = getMaxRounds(state)
+      const chatOutcome = generateNegotiationChatOutcome({
+        personality,
+        playerMessage: msg,
+        customerMood: state.customerMood,
+        currentCounter: state.negotiationOffer,
+        maxBudget: state.scenario.request.maxBudget,
+        round: state.negotiationRound,
+        maxRounds,
+      })
+
+      const newMood = clamp(state.customerMood + chatOutcome.moodDelta, 5, 98)
+      const nextLeverage = clamp(state.chatLeverage + chatOutcome.leverageDelta, -8, 8)
+      const revisedCounter = chatOutcome.suggestedCounter
+
+      const customerReplies: ChatMessage[] = chatOutcome.replies.map((text) => ({ from: 'customer', text }))
+      const analysisCue: ChatMessage = {
+        from: 'system',
+        text:
+          revisedCounter !== null
+            ? `${chatOutcome.analysisText} Hint: they may close at ${asCurrency(revisedCounter)}.`
+            : chatOutcome.analysisText,
+      }
+
+      return {
+        ...state,
+        chatInput: '',
+        chatLeverage: nextLeverage,
+        customerMood: newMood,
+        negotiationOffer: revisedCounter ?? state.negotiationOffer,
+        negotiationOfferInput: revisedCounter !== null ? String(revisedCounter) : state.negotiationOfferInput,
+        quotePrice: revisedCounter ?? state.quotePrice,
+        chatLog: [
+          ...state.chatLog,
+          outboundMessage,
+        ],
+        pendingBotMessages: [
+          ...state.pendingBotMessages,
+          ...customerReplies,
+          analysisCue,
+        ],
+      }
+    }
+
     case 'SET_SHIPPING_METHOD':
       return { ...state, shippingMethodId: action.methodId }
 
@@ -219,10 +328,14 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         customerMood: initialMood,
         negotiationOffer: openingOffer,
         negotiationOfferInput: String(openingOffer),
+        chatLeverage: 0,
         quotePrice: openingOffer,
         agreedPrice: 0,
+        chatInput: '',
         chatLog: [
           { from: 'system', text: 'Rule: You are the seller. Send your asking price.' },
+        ],
+        pendingBotMessages: [
           { from: 'system', text: `Supplier signal: ${purchased.offer.supplier} trust ${purchased.offer.supplierTrust}/100 (${supplierTrustHint(sourceTrust)}).` },
           { from: 'customer', text: `${randomDialogue(personality, 'open')} I am interested in ${purchased.offer.model}.` },
           { from: 'customer', text: `My budget cap is ${asCurrency(state.scenario.request.maxBudget)}. Opening offer: ${asCurrency(openingOffer)}.` },
@@ -246,7 +359,12 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
       const priceGap = Math.max(0, playerOffer - state.scenario.request.maxBudget)
       const moodPenalty = Math.round(priceGap / 300)
-      const moodAfterOffer = clamp(state.customerMood - moodPenalty + (state.officeUpgrades.crmSuite ? 2 : 0), 5, 98)
+      const leverageMoodBuffer = Math.round(state.chatLeverage * 0.45)
+      const moodAfterOffer = clamp(
+        state.customerMood - moodPenalty + leverageMoodBuffer + (state.officeUpgrades.crmSuite ? 2 : 0),
+        5,
+        98,
+      )
 
       const maxRounds = getMaxRounds(state)
       const newChatLog: ChatMessage[] = [
@@ -254,18 +372,23 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         { from: 'you', text: `My asking price is ${asCurrency(playerOffer)}.` },
       ]
 
+      const leverageBonus = state.chatLeverage * 95
+      const adaptiveBudgetCap = state.scenario.request.maxBudget + Math.max(0, leverageBonus * 0.5)
+
       // Acceptance
-      if (playerOffer <= state.scenario.request.maxBudget && playerOffer <= targetPrice + moodAfterOffer * 9) {
+      if (playerOffer <= adaptiveBudgetCap && playerOffer <= targetPrice + moodAfterOffer * 9 + leverageBonus) {
         return {
           ...state,
           agreedPrice: playerOffer,
           quotePrice: playerOffer,
           negotiationOffer: playerOffer,
           negotiationOfferInput: String(playerOffer),
+          chatLeverage: clamp(state.chatLeverage - Math.sign(state.chatLeverage), -8, 8),
           customerMood: moodAfterOffer,
           dealPhase: 'warehousing',
-          chatLog: [
-            ...newChatLog,
+          chatLog: newChatLog,
+          pendingBotMessages: [
+            ...state.pendingBotMessages,
             { from: 'customer', text: `${randomDialogue(state.scenario.request.personality, 'accept')} ${asCurrency(playerOffer)} works.` },
           ],
           statusText: 'Offer accepted. Proceed to warehouse operations.',
@@ -273,7 +396,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       }
 
       // Rejection
-      if (currentRound >= maxRounds || moodAfterOffer <= 18) {
+      if (currentRound >= maxRounds || moodAfterOffer <= 18 - state.chatLeverage) {
         const liquidationValue = Math.round(state.purchasedItem.inboundTotal * 0.84)
         const loss = liquidationValue - state.purchasedItem.inboundTotal
 
@@ -308,13 +431,15 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
           reputation: clamp(state.reputation - 5 + repBonus, 0, 100),
           dealStreak: 0,
           customerMood: moodAfterOffer,
+          chatLeverage: clamp(state.chatLeverage - Math.sign(state.chatLeverage), -8, 8),
           negotiationOffer: playerOffer,
           negotiationOfferInput: String(playerOffer),
           negotiationRound: currentRound,
           dailyChallenge: nextChallenge,
           dealPhase: 'completed',
-          chatLog: [
-            ...newChatLog,
+          chatLog: newChatLog,
+          pendingBotMessages: [
+            ...state.pendingBotMessages,
             { from: 'customer', text: randomDialogue(state.scenario.request.personality, 'reject') },
           ],
           summary: {
@@ -340,22 +465,48 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       }
 
       // Counter-offer
+      const leverageDiscount = state.chatLeverage * 65
       const counter = clamp(
-        roundToFifty(targetPrice + Math.max(0, playerOffer - targetPrice) * 0.32 + (60 - moodAfterOffer) * 8),
+        roundToFifty(
+          targetPrice +
+            Math.max(0, playerOffer - targetPrice) * 0.32 +
+            (60 - moodAfterOffer) * 8 -
+            leverageDiscount,
+        ),
         roundToFifty(targetPrice * 0.9),
         state.scenario.request.maxBudget,
       )
+
+      // Pick a reaction based on how far off the player's price is
+      const priceDiffRatio = playerOffer / state.scenario.request.maxBudget
+      let counterReaction: string
+      if (priceDiffRatio > 1.3) {
+        counterReaction = randomDialogue(state.scenario.request.personality, 'highball')
+      } else if (priceDiffRatio < 0.6) {
+        counterReaction = randomDialogue(state.scenario.request.personality, 'lowball')
+      } else {
+        counterReaction = randomDialogue(state.scenario.request.personality, 'counter')
+      }
+
+      // Sometimes the customer adds a random tangent
+      const flavorChance = Math.random()
+      const flavorMessages: ChatMessage[] = flavorChance < 0.35
+        ? [{ from: 'customer', text: randomFlavorText(state.scenario.request.personality) }]
+        : []
 
       return {
         ...state,
         negotiationRound: currentRound,
         customerMood: moodAfterOffer,
+        chatLeverage: clamp(state.chatLeverage - Math.sign(state.chatLeverage), -8, 8),
         negotiationOffer: counter,
         negotiationOfferInput: String(counter),
         quotePrice: counter,
-        chatLog: [
-          ...newChatLog,
-          { from: 'customer', text: `${randomDialogue(state.scenario.request.personality, 'counter')} Counter-offer: ${asCurrency(counter)}.` },
+        chatLog: newChatLog,
+        pendingBotMessages: [
+          ...state.pendingBotMessages,
+          { from: 'customer', text: `${counterReaction} Counter-offer: ${asCurrency(counter)}.` },
+          ...flavorMessages,
           { from: 'system', text: `${maxRounds - currentRound} rounds left before the client exits.` },
         ],
         statusText: 'Customer countered. Push margin carefully to avoid rejection.',

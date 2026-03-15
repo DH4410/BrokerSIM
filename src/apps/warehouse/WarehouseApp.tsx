@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useGameState, useGameDispatch } from '../../context/GameStateContext'
 import { SHIPPING_METHODS } from '../../constants/shipping'
 import { asCurrency } from '../../utils/format'
@@ -7,6 +8,7 @@ import styles from './WarehouseApp.module.css'
 export function WarehouseApp() {
   const state = useGameState()
   const dispatch = useGameDispatch()
+  const [panelOpen, setPanelOpen] = useState(false)
 
   const {
     dealPhase,
@@ -38,12 +40,16 @@ export function WarehouseApp() {
       {/* ─── Main Area ─── */}
       <div className={styles.mainArea}>
         {dealPhase === 'warehousing' && purchasedItem ? (
-          <WarehouseStage
-            itemCategory={purchasedItem.offer.category}
-            itemModel={purchasedItem.offer.model}
-            onPackagePicked={handlePackagePicked}
-            onPackageReady={handlePackageReady}
-          />
+          <div className={styles.stageWrap}>
+            <WarehouseStage
+              itemCategory={purchasedItem.offer.category}
+              itemModel={purchasedItem.offer.model}
+              shippingMethodId={shippingMethodId}
+              onPackagePicked={handlePackagePicked}
+              onPackageReady={handlePackageReady}
+              onReturnToLaptop={() => setPanelOpen(true)}
+            />
+          </div>
         ) : (
           <div className={styles.placeholder}>
             <span className={styles.placeholderIcon}>📦</span>
@@ -52,8 +58,16 @@ export function WarehouseApp() {
         )}
       </div>
 
+      <button
+        type="button"
+        className={`${styles.panelToggle} ${panelOpen ? styles.panelToggleOpen : ''}`}
+        onClick={() => setPanelOpen((open) => !open)}
+      >
+        {panelOpen ? 'Hide Dispatch Panel' : 'Show Dispatch Panel'}
+      </button>
+
       {/* ─── Sidebar ─── */}
-      <aside className={styles.sidebar}>
+      <aside className={`${styles.sidebar} ${panelOpen ? styles.sidebarOpen : ''}`}>
         {/* Item Info */}
         <div className={styles.section}>
           <h4 className={styles.sectionTitle}>Item Info</h4>

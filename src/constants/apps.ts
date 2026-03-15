@@ -26,7 +26,7 @@ export const APP_REGISTRY: Record<AppId, AppDef> = {
   warehouse: {
     title: 'Warehouse',
     icon: '📦',
-    defaultSize: { width: 860, height: 600 },
+    defaultSize: { width: 1280, height: 760 },
     minSize: { width: 640, height: 480 },
     allowMultiple: false,
   },

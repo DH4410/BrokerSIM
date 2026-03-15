@@ -1,8 +1,8 @@
-import { useRef, useEffect } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useGameState, useGameDispatch } from '../../context/GameStateContext'
 import { asCurrency, personalityEmoji } from '../../utils/format'
 import { PERSONALITY_LINES } from '../../constants/personality'
-import { useState } from 'react'
+import { getQuickChatPrompts } from '../../utils/negotiation'
 import styles from './Brostangram.module.css'
 
 export function Brostangram() {
@@ -15,8 +15,11 @@ export function Brostangram() {
     clientTickets,
     activeClientId,
     chatLog,
+    pendingBotMessages,
     customerMood,
+    negotiationOffer,
     negotiationOfferInput,
+    chatInput,
     scenario,
     purchasedItem,
     agreedPrice,
@@ -37,7 +40,28 @@ export function Brostangram() {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [chatLog.length])
 
+  useEffect(() => {
+    if (pendingBotMessages.length === 0) return
+    const nextMessage = pendingBotMessages[0]
+    const baseDelayMs = 550 + Math.floor(Math.random() * 900)
+    const lengthDelayMs = Math.min(nextMessage.text.length * 14, 1400)
+    const timer = window.setTimeout(() => {
+      dispatch({ type: 'DELIVER_NEXT_BOT_MESSAGE' })
+    }, baseDelayMs + lengthDelayMs)
+
+    return () => window.clearTimeout(timer)
+  }, [dispatch, pendingBotMessages])
+
   const moodColor = customerMood > 60 ? '#2e8b57' : customerMood > 30 ? '#c5a832' : '#c0392b'
+  const quickPrompts = useMemo(
+    () =>
+      getQuickChatPrompts(
+        personality,
+        negotiationOffer || Number(negotiationOfferInput) || request.maxBudget,
+        request.maxBudget,
+      ).slice(0, 6),
+    [negotiationOffer, negotiationOfferInput, personality, request.maxBudget],
+  )
 
   return (
     <div className={styles.container}>
@@ -151,6 +175,17 @@ export function Brostangram() {
               <span className={styles.bubbleText}>{msg.text}</span>
             </div>
           ))}
+          {pendingBotMessages.length > 0 && (
+            <div className={`${styles.bubble} ${styles.bubbleCustomer} ${styles.bubbleTyping}`}>
+              <span className={styles.bubbleSender}>{request.customerName}</span>
+              <span className={styles.typingDots}>
+                typing
+                <span>.</span>
+                <span>.</span>
+                <span>.</span>
+              </span>
+            </div>
+          )}
           <div ref={chatEndRef} />
         </div>
 
@@ -163,32 +198,73 @@ export function Brostangram() {
           )}
 
           {dealPhase === 'negotiating' && (
-            <div className={styles.negotiateRow}>
-              <label className={styles.offerLabel}>Your offer:</label>
-              <div className={styles.offerInputWrap}>
-                <span className={styles.dollarSign}>$</span>
+            <>
+              <div className={styles.chatRow}>
                 <input
-                  type="number"
-                  className={styles.offerInput}
-                  value={negotiationOfferInput}
+                  type="text"
+                  className={styles.chatInput}
+                  value={chatInput}
+                  placeholder="Type a message..."
                   onChange={(e) =>
-                    dispatch({ type: 'SET_NEGOTIATION_INPUT', value: e.target.value })
+                    dispatch({ type: 'SET_CHAT_INPUT', value: e.target.value })
                   }
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && chatInput.trim()) {
+                      dispatch({ type: 'SEND_CHAT_MESSAGE' })
+                    }
+                  }}
                 />
+                <button
+                  className={styles.sendChatBtn}
+                  onClick={() => dispatch({ type: 'SEND_CHAT_MESSAGE' })}
+                  disabled={!chatInput.trim()}
+                >
+                  Chat
+                </button>
               </div>
-              <button
-                className={styles.sendOfferBtn}
-                onClick={() => dispatch({ type: 'SUBMIT_NEGOTIATION_OFFER' })}
-              >
-                Send Offer
-              </button>
-              <span
-                className={styles.profitEst}
-                style={{ color: estimatedProfit >= 0 ? '#2e8b57' : '#c0392b' }}
-              >
-                Est. profit: {asCurrency(Math.round(estimatedProfit))}
-              </span>
-            </div>
+              <div className={styles.quickPromptTray}>
+                {quickPrompts.map((prompt) => (
+                  <button
+                    key={prompt}
+                    className={styles.quickPromptBtn}
+                    onClick={() => dispatch({ type: 'SEND_CHAT_MESSAGE', value: prompt })}
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+              <div className={styles.negotiateRow}>
+                <label className={styles.offerLabel}>Your offer:</label>
+                <div className={styles.offerInputWrap}>
+                  <span className={styles.dollarSign}>$</span>
+                  <input
+                    type="number"
+                    className={styles.offerInput}
+                    value={negotiationOfferInput}
+                    onChange={(e) =>
+                      dispatch({ type: 'SET_NEGOTIATION_INPUT', value: e.target.value })
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        dispatch({ type: 'SUBMIT_NEGOTIATION_OFFER' })
+                      }
+                    }}
+                  />
+                </div>
+                <button
+                  className={styles.sendOfferBtn}
+                  onClick={() => dispatch({ type: 'SUBMIT_NEGOTIATION_OFFER' })}
+                >
+                  Send Offer
+                </button>
+                <span
+                  className={styles.profitEst}
+                  style={{ color: estimatedProfit >= 0 ? '#2e8b57' : '#c0392b' }}
+                >
+                  Est. profit: {asCurrency(Math.round(estimatedProfit))}
+                </span>
+              </div>
+            </>
           )}
 
           {dealPhase === 'warehousing' && (

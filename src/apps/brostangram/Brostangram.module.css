@@ -247,6 +247,41 @@
   line-height: 1.4;
 }
 
+.bubbleTyping {
+  opacity: 0.82;
+}
+
+.typingDots {
+  font-size: 12px;
+  color: #4f6787;
+  display: inline-flex;
+  gap: 2px;
+  align-items: baseline;
+}
+
+.typingDots span {
+  animation: typingPulse 1.1s infinite;
+}
+
+.typingDots span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.typingDots span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes typingPulse {
+  0%,
+  70%,
+  100% {
+    opacity: 0.25;
+  }
+  35% {
+    opacity: 1;
+  }
+}
+
 /* Composer */
 .composer {
   border-top: 2px solid #b0bed4;
@@ -267,6 +302,82 @@
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+.chatRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.quickPromptTray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.quickPromptBtn {
+  border: 1px solid #a7b7cd;
+  border-radius: 14px;
+  padding: 4px 10px;
+  background: linear-gradient(180deg, #f4f8ff 0%, #dce6f5 100%);
+  color: #3d5474;
+  font-family: var(--app-font);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.08s, background 0.12s;
+}
+
+.quickPromptBtn:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #e6eefb 100%);
+  transform: translateY(-1px);
+}
+
+.chatInput {
+  flex: 1;
+  border: 2px solid #8a9fbd;
+  border-radius: 4px;
+  background: #fff;
+  padding: 7px 10px;
+  font-family: var(--app-font);
+  font-size: 13px;
+  color: #223149;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.chatInput:focus {
+  border-color: #3b6fa0;
+}
+
+.chatInput::placeholder {
+  color: #97a8bf;
+}
+
+.sendChatBtn {
+  padding: 7px 14px;
+  border: 2px solid #5f728f;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #8a9fbd 0%, #6b82a0 100%);
+  color: #fff;
+  font-family: var(--app-font);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.12s;
+  flex-shrink: 0;
+}
+
+.sendChatBtn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #9ab0cc 0%, #7b92b0 100%);
+}
+
+.sendChatBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .offerLabel {

@@ -24,18 +24,37 @@ function windowReducer(state: WindowManagerState, action: WindowAction): WindowM
     case 'OPEN_WINDOW': {
       const def = APP_REGISTRY[action.appId]
       if (!def) return state
+      const openMaximized = action.appId === 'warehouse'
 
       // If single-instance and already open, focus it
       if (!def.allowMultiple) {
         const existing = state.windows.find((w) => w.appId === action.appId)
         if (existing) {
           const nextZ = state.topZIndex + 1
+          const v = getViewport()
           return {
             ...state,
             topZIndex: nextZ,
             activeWindowId: existing.id,
             windows: state.windows.map((w) =>
-              w.id === existing.id ? { ...w, zIndex: nextZ, isMinimized: false } : w,
+              w.id === existing.id
+                ? {
+                    ...w,
+                    zIndex: nextZ,
+                    isMinimized: false,
+                    isMaximized: openMaximized ? true : w.isMaximized,
+                    preMaximizeRect: openMaximized
+                      ? w.preMaximizeRect ?? {
+                          x: w.position.x,
+                          y: w.position.y,
+                          width: w.size.width,
+                          height: w.size.height,
+                        }
+                      : w.preMaximizeRect,
+                    position: openMaximized ? { x: 0, y: 0 } : w.position,
+                    size: openMaximized ? { width: v.w, height: v.h } : w.size,
+                  }
+                : w,
             ),
           }
         }
@@ -44,21 +63,31 @@ function windowReducer(state: WindowManagerState, action: WindowAction): WindowM
       const nextZ = state.topZIndex + 1
       const cascade = state.windows.length * 30
 
+      const v = getViewport()
       const newWindow: WindowState = {
         id: `${action.appId}-${Date.now()}`,
         appId: action.appId,
         title: def.title,
         icon: def.icon,
-        position: clampPosition(
-          { x: cascade + 60, y: cascade + 30 },
-          def.defaultSize,
-        ),
-        size: { ...def.defaultSize },
+        position: openMaximized
+          ? { x: 0, y: 0 }
+          : clampPosition(
+              { x: cascade + 60, y: cascade + 30 },
+              def.defaultSize,
+            ),
+        size: openMaximized ? { width: v.w, height: v.h } : { ...def.defaultSize },
         minSize: { ...def.minSize },
         zIndex: nextZ,
         isMinimized: false,
-        isMaximized: false,
-        preMaximizeRect: null,
+        isMaximized: openMaximized,
+        preMaximizeRect: openMaximized
+          ? {
+              x: cascade + 60,
+              y: cascade + 30,
+              width: def.defaultSize.width,
+              height: def.defaultSize.height,
+            }
+          : null,
       }
 
       return {
